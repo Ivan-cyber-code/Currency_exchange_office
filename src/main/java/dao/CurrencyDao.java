@@ -44,6 +44,23 @@ public class CurrencyDao {
         throw new CurrencyNotFoundException();
     }
 
+    public Integer getIdCurrency(String currencyCode) {
+        String sql = "select id from currency_exchange.public.currencies where code = ?";
+        try (Connection connection = ConnectionManager.open();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+        ){
+            preparedStatement.setString(1, currencyCode);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        throw new CurrencyNotFoundException();
+    }
+
     public Currency getCurrencyID(int currenceId) {
         String sql = "select * from currency_exchange.public.currencies c where c.id = ?";
         try (Connection connection = ConnectionManager.open();
