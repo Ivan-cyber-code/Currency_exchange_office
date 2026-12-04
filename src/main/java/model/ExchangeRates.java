@@ -15,12 +15,6 @@ public class ExchangeRates {
         this.rate = rate;
     }
 
-    public ExchangeRates(Currency baseCurrencyId, Currency targetCurrencyId, BigDecimal rate) {
-        this.baseCurrency = baseCurrencyId;
-        this.targetCurrency = targetCurrencyId;
-        this.rate = rate;
-    } // удалить?
-
     public int getId() {
         return id;
     }
