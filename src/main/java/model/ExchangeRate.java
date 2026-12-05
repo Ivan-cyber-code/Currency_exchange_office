@@ -2,14 +2,20 @@ package model;
 
 import java.math.BigDecimal;
 
-public class ExchangeRates {
+public class ExchangeRate {
     private int id;
     private Currency baseCurrency;
     private Currency targetCurrency;
     private BigDecimal rate;
 
-    public ExchangeRates(int id, Currency baseCurrencyId, Currency targetCurrencyId, BigDecimal rate) {
+    public ExchangeRate(int id, Currency baseCurrencyId, Currency targetCurrencyId, BigDecimal rate) {
         this.id = id;
+        this.baseCurrency = baseCurrencyId;
+        this.targetCurrency = targetCurrencyId;
+        this.rate = rate;
+    }
+
+    public ExchangeRate(Currency baseCurrencyId, Currency targetCurrencyId, BigDecimal rate) {
         this.baseCurrency = baseCurrencyId;
         this.targetCurrency = targetCurrencyId;
         this.rate = rate;

@@ -57,7 +57,6 @@ public class Exchange {
 
     public String toString() {
         return String.format("""
-                "id": %s,
                 "baseCurrency": %s,
                 "targetCurrency": %s,
                 "rate": %s,

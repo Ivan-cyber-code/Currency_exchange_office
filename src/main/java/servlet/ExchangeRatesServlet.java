@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Currency;
-import model.ExchangeRates;
+import model.ExchangeRate;
 import service.CurrencyService;
 import service.ExchangeRatesService;
 import util.ResponseUtils;
@@ -27,10 +27,10 @@ public class ExchangeRatesServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        List<ExchangeRates> exchangeRatesList = exchangeRatesService.getAllExchangeRates();
+        List<ExchangeRate> exchangeRateList = exchangeRatesService.getAllExchangeRates();
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
-        mapper.writeValue(resp.getWriter(), exchangeRatesList);
+        mapper.writeValue(resp.getWriter(), exchangeRateList);
     }
 
     @Override
@@ -59,9 +59,9 @@ public class ExchangeRatesServlet extends HttpServlet {
             exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
             ResponseUtils.sendError(resp, mapper, 409, "error: exchangeRates already exists");
         } catch (ExchangeRatesNotFoundExсeption e) {
-            ExchangeRates newExchangeRates = exchangeRatesService.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rateString));
+            ExchangeRate newExchangeRate = exchangeRatesService.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rateString));
             ResponseUtils.sendError(resp, mapper, 200, "exchangeRates inserted successfully");
-            mapper.writeValue(resp.getWriter(), newExchangeRates);
+            mapper.writeValue(resp.getWriter(), newExchangeRate);
         }
     }
 
