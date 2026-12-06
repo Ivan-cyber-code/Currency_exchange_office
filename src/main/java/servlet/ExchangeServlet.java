@@ -2,6 +2,7 @@ package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exeption.CurrencyNotFoundException;
+import exeption.ExchangeNotFoundExсeption;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -48,7 +49,12 @@ public class ExchangeServlet extends HttpServlet {
             ResponseUtils.sendError(resp, mapper, 404, "error: cyrrencies not found");
             return;
         }
-        Exchange exchange = echangeService.getExchange(baseCurrency,targetCurrency,amount);// обработать в try cath блоке на случай проблем с 3им сценарием. Думаю, нужно бросать бросать свое исключение по типу ExchangeRatesNotFoundException
+        Exchange exchange = null;
+        try {
+            exchange = echangeService.getExchange(baseCurrency,targetCurrency,amount);
+        } catch (ExchangeNotFoundExсeption e) {
+            ResponseUtils.sendError(resp, mapper, 404, "error: exchange not found");
+        }
         ResponseUtils.sendError(resp, mapper, 200, "success");
         mapper.writeValue(resp.getWriter(), exchange);
     }

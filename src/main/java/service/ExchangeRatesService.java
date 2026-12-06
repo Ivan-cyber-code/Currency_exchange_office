@@ -1,10 +1,12 @@
 package service;
 
 import dao.ExchangeRatesDao;
+import exeption.ExchangeNotFoundExсeption;
 import model.Currency;
 import model.ExchangeRate;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ExchangeRatesService {
@@ -32,7 +34,22 @@ public class ExchangeRatesService {
         return exchangeRatesDao.getExchangeRatesCodeByTargetCurrency(baseCurrency);
     }
 
-    public List<ExchangeRate> getExchangeRatesforScanarioC(List<ExchangeRate> exchangeRateTargetCurrencyBaseCurrency, List<ExchangeRate> exchangeRateTargetCurrencyTargetCurrency) {
-        return null;
+    public List<ExchangeRate> getExchangeRatesforScanarioC(List<ExchangeRate> exchangeRatesTargetCurrencyByBaseCurrency, List<ExchangeRate> exchangeRatesTargetCurrencyByTargetCurrency) {
+        List<ExchangeRate> exchangeRates = new ArrayList<>();
+        for (ExchangeRate exchangeRateTargetCurrencyByBaseCurrency : exchangeRatesTargetCurrencyByBaseCurrency) {
+            for (ExchangeRate exchangeRateTargetCurrencyByTargetCurrency : exchangeRatesTargetCurrencyByTargetCurrency) {
+                if (isEqualBaseCurrency(exchangeRateTargetCurrencyByBaseCurrency,exchangeRateTargetCurrencyByTargetCurrency)){
+                    exchangeRates.add(exchangeRateTargetCurrencyByBaseCurrency);
+                    exchangeRates.add(exchangeRateTargetCurrencyByTargetCurrency);
+                    return exchangeRates;
+                }
+            }
+            exchangeRates.clear();
+        }
+        throw new ExchangeNotFoundExсeption();
+    }
+
+    private boolean isEqualBaseCurrency(ExchangeRate exchangeRateTargetCurrencyByBaseCurrency, ExchangeRate exchangeRateTargetCurrencyByTargetCurrency) {
+        return  exchangeRateTargetCurrencyByBaseCurrency.getBaseCurrency().getCode().equals(exchangeRateTargetCurrencyByTargetCurrency.getBaseCurrency().getCode());
     }
 }

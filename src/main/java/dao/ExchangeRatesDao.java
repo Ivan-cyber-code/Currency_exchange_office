@@ -1,6 +1,7 @@
 package dao;
 
 import exeption.DataBaseException;
+import exeption.ExchangeNotFoundExсeption;
 import exeption.ExchangeRatesNotFoundExсeption;
 import model.Currency;
 import model.ExchangeRate;
@@ -94,10 +95,11 @@ public class ExchangeRatesDao {
             while (resultSet.next()) {
                 ExchangeRate exchangeRate = new ExchangeRate(currencyDao.getCurrencyByID(resultSet.getInt("basecurrencyid")), currencyDao.getCurrencyByID(resultSet.getInt("targetcurrencyid")), resultSet.getBigDecimal("rate"));
                 exchangeRates.add(exchangeRate);
+                return exchangeRates;
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return exchangeRates;
+        throw new ExchangeNotFoundExсeption();
     }
 }

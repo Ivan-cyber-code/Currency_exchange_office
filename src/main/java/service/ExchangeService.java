@@ -6,6 +6,7 @@ import model.Exchange;
 import model.ExchangeRate;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 public class ExchangeService {
@@ -26,14 +27,19 @@ public class ExchangeService {
     }
 
     private Exchange calculateExchangeRateScenarioC(Currency baseCurrency, Currency targetCurrency, BigDecimal amount) {
-        List<ExchangeRate> exchangeRateTargetCurrencyBaseCurrency = exchangeRatesService.getExchangeRatesByTargetCurrency(baseCurrency);
-        List<ExchangeRate> exchangeRateTargetCurrencyTargetCurrency = exchangeRatesService.getExchangeRatesByTargetCurrency(targetCurrency);
-        List<ExchangeRate> exchangeRatesforScenarioC = exchangeRatesService.getExchangeRatesforScanarioC(exchangeRateTargetCurrencyBaseCurrency, exchangeRateTargetCurrencyTargetCurrency);
-        return createdExchangByScanarioC(baseCurrency, targetCurrency, amount, exchangeRatesforScenarioC);
+        List<ExchangeRate> exchangeRateTargetCurrencyByBaseCurrency = exchangeRatesService.getExchangeRatesByTargetCurrency(baseCurrency);
+        List<ExchangeRate> exchangeRateTargetCurrencyByTargetCurrency = exchangeRatesService.getExchangeRatesByTargetCurrency(targetCurrency);
+        List<ExchangeRate> exchangeRatesforScenarioC = exchangeRatesService.getExchangeRatesforScanarioC(exchangeRateTargetCurrencyByBaseCurrency, exchangeRateTargetCurrencyByTargetCurrency);
+        return createdExchangeByScenarioC(baseCurrency, targetCurrency, amount, exchangeRatesforScenarioC);
     }
 
-    private Exchange createdExchangByScanarioC(Currency baseCurrency, Currency targetCurrency, BigDecimal amount, List<ExchangeRate> exchangeRatesforScenarioC) {
-        return null;
+    private Exchange createdExchangeByScenarioC(Currency baseCurrency, Currency targetCurrency, BigDecimal amount, List<ExchangeRate> exchangeRatesforScenarioC) {
+        BigDecimal rate = calculateRate(baseCurrency,targetCurrency,exchangeRatesforScenarioC);
+        return createExchange(baseCurrency,targetCurrency,amount,rate);
+    }
+
+    private BigDecimal calculateRate(Currency baseCurrency, Currency targetCurrency, List<ExchangeRate> exchangeRatesforScenarioC) {
+        return exchangeRatesforScenarioC.get(1).getRate().divide(exchangeRatesforScenarioC.get(0).getRate(), 2, RoundingMode.HALF_UP);
     }
 
     private Exchange calculateExchangeRateScenarioB(Currency baseCurrency, Currency targetCurrency, BigDecimal amount) {
@@ -42,19 +48,19 @@ public class ExchangeService {
     }
 
     private BigDecimal convert(BigDecimal amount, BigDecimal rate) {
-        return  rate.multiply(amount);
+        return  rate.multiply(amount).setScale(2, RoundingMode.HALF_UP);
     }
 
     private Exchange calculateExchangeRateScenarioA(Currency baseCurrency, Currency targetCurrency, BigDecimal amount) {
         ExchangeRate exchangeRate = exchangeRatesService.getExchangeRatesByCode(baseCurrency.getCode(), targetCurrency.getCode());
-        return createExchange(baseCurrency,targetCurrency,amount, exchangeRate);
+        return createExchange(baseCurrency,targetCurrency,amount, exchangeRate.getRate());
     }
 
-    private Exchange createExchange(Currency baseCurrency, Currency targetCurrency, BigDecimal amount, ExchangeRate exchangeRate) {
-        return new Exchange(baseCurrency, targetCurrency, exchangeRate.getRate(), amount, convert(amount, exchangeRate.getRate()));
+    private Exchange createExchange(Currency baseCurrency, Currency targetCurrency, BigDecimal amount, BigDecimal rate) {
+        return new Exchange(baseCurrency, targetCurrency, rate, amount, convert(amount, rate));
     }
 
     private Exchange createExchangeReverse(Currency baseCurrency, Currency targetCurrency, BigDecimal amount, ExchangeRate exchangeRate) {
-        return new Exchange(baseCurrency, targetCurrency, BigDecimal.ONE.divide(exchangeRate.getRate()), amount, convert(amount, exchangeRate.getRate()));
+        return new Exchange(baseCurrency, targetCurrency, BigDecimal.ONE.divide(exchangeRate.getRate(), 6, RoundingMode.HALF_UP), amount, convert(amount, exchangeRate.getRate()));
     }
 }
