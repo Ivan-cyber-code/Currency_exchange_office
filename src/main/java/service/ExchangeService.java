@@ -61,6 +61,8 @@ public class ExchangeService {
     }
 
     private Exchange createExchangeReverse(Currency baseCurrency, Currency targetCurrency, BigDecimal amount, ExchangeRate exchangeRate) {
-        return new Exchange(baseCurrency, targetCurrency, BigDecimal.ONE.divide(exchangeRate.getRate(), 6, RoundingMode.HALF_UP), amount, convert(amount, exchangeRate.getRate()));
+        BigDecimal rate = BigDecimal.ONE.divide(exchangeRate.getRate(), 2, RoundingMode.HALF_UP);
+        BigDecimal convertedAmount = convert(amount, rate);
+        return new Exchange(baseCurrency, targetCurrency, rate, amount, convertedAmount);
     }
 }

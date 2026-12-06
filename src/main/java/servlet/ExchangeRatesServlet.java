@@ -60,7 +60,7 @@ public class ExchangeRatesServlet extends HttpServlet {
             ResponseUtils.sendError(resp, mapper, 409, "error: exchangeRates already exists");
         } catch (ExchangeRatesNotFoundExсeption e) {
             ExchangeRate newExchangeRate = exchangeRatesService.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rateString));
-            ResponseUtils.sendError(resp, mapper, 200, "exchangeRates inserted successfully");
+            resp.setStatus(HttpServletResponse.SC_OK);
             mapper.writeValue(resp.getWriter(), newExchangeRate);
         }
     }

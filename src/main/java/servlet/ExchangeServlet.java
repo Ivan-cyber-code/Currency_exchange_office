@@ -55,7 +55,8 @@ public class ExchangeServlet extends HttpServlet {
         } catch (ExchangeNotFoundExсeption e) {
             ResponseUtils.sendError(resp, mapper, 404, "error: exchange not found");
         }
-        ResponseUtils.sendError(resp, mapper, 200, "success");
+        resp.setStatus(HttpServletResponse.SC_OK);
         mapper.writeValue(resp.getWriter(), exchange);
+
     }
 }
