@@ -3,7 +3,6 @@ package servlet;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exeption.CurrencyNotFoundException;
 import exeption.ExchangeNotFoundExсeption;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,15 +25,13 @@ public class ExchangeServlet extends HttpServlet {
     private final ExchangeService echangeService = new ExchangeService();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
         String baseCurrencyCode = req.getParameter("from");
         String targetCurrencyCode = req.getParameter("to");
         String amountString = req.getParameter("amount");
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, amountString) || exchangeRatesServlet.isCyrrenciesValidCode(baseCurrencyCode, targetCurrencyCode)) {
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, amountString) || exchangeRatesServlet.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode)) {
             ResponseUtils.sendError(resp, mapper, 400, "error: invalid body request");
             return;
         }
@@ -46,7 +43,7 @@ public class ExchangeServlet extends HttpServlet {
             baseCurrency=currencyService.getCurrencyCode(baseCurrencyCode);
             targetCurrency=currencyService.getCurrencyCode(targetCurrencyCode);
         } catch (CurrencyNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: cyrrencies not found");
+            ResponseUtils.sendError(resp, mapper, 404, "error: currencies not found");
             return;
         }
         Exchange exchange = null;

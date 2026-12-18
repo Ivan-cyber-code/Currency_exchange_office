@@ -2,13 +2,11 @@ package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exeption.CurrencyNotFoundException;
-import exeption.ExchangeRatesNotFoundExсeption;
-import jakarta.servlet.ServletException;
+import exeption.ExchangeRatesNotFoundException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.Currency;
 import model.ExchangeRate;
 import service.CurrencyService;
 import service.ExchangeRatesService;
@@ -26,39 +24,37 @@ public class ExchangeRatesServlet extends HttpServlet {
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         List<ExchangeRate> exchangeRateList = exchangeRatesService.getAllExchangeRates();
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
+
         mapper.writeValue(resp.getWriter(), exchangeRateList);
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+
 
         String baseCurrencyCode = req.getParameter("baseCurrencyCode");
         String targetCurrencyCode = req.getParameter("targetCurrencyCode");
         String rateString = req.getParameter("rate");
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || isCyrrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || isRateNegative(new BigDecimal(rateString))) {
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || isRateNegative(new BigDecimal(rateString))) {
             ResponseUtils.sendError(resp, mapper, 400, "Error: One or more fields are invalid for creating exchangeRates");
             return;
         }
 
         try {
-            Currency baseCurrency = currencyService.getCurrencyCode(baseCurrencyCode);
-            Currency targetCurrency = currencyService.getCurrencyCode(targetCurrencyCode);
+            currencyService.getCurrencyCode(baseCurrencyCode);
+            currencyService.getCurrencyCode(targetCurrencyCode);
         } catch (CurrencyNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: one or both currenciws do not exist in the database");
+            ResponseUtils.sendError(resp, mapper, 404, "error: one or both currencies do not exist in the database");
             return;
         }
 
         try {
             exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
             ResponseUtils.sendError(resp, mapper, 409, "error: exchangeRates already exists");
-        } catch (ExchangeRatesNotFoundExсeption e) {
+        } catch (ExchangeRatesNotFoundException e) {
             ExchangeRate newExchangeRate = exchangeRatesService.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rateString));
             resp.setStatus(HttpServletResponse.SC_OK);
             mapper.writeValue(resp.getWriter(), newExchangeRate);
@@ -69,7 +65,7 @@ public class ExchangeRatesServlet extends HttpServlet {
         return bigDecimal.compareTo(BigDecimal.ZERO) <= 0;
     }
 
-     boolean isCyrrenciesValidCode(String baseCyrrencyCode, String targetCyrrencyCode) {
-        return baseCyrrencyCode.equalsIgnoreCase(targetCyrrencyCode);
+     boolean isCurrenciesValidCode(String baseCurrencyCode, String targetCurrencyCode) {
+        return baseCurrencyCode.equalsIgnoreCase(targetCurrencyCode);
     }
 }

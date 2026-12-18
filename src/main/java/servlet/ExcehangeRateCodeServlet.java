@@ -1,8 +1,7 @@
 package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import exeption.ExchangeRatesNotFoundExсeption;
-import jakarta.servlet.ServletException;
+import exeption.ExchangeRatesNotFoundException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,8 +26,6 @@ public class ExcehangeRateCodeServlet extends HttpServlet{
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String CodeExchangeRate = req.getPathInfo().substring(1);
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
         if (StringUtil.isBlank(CodeExchangeRate) || !StringUtil.isValid(CodeExchangeRate)) {
             ResponseUtils.sendError(resp, mapper, 400, "error: invalid value Exchange Rates");
             return;
@@ -38,7 +35,7 @@ public class ExcehangeRateCodeServlet extends HttpServlet{
         ExchangeRate exchangeRate;
         try {
             exchangeRate = exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
-        } catch (ExchangeRatesNotFoundExсeption e) {
+        } catch (ExchangeRatesNotFoundException e) {
             ResponseUtils.sendError(resp, mapper, 404, "error: this ExchangeRate does not exist in the database");
             return;
         }
@@ -46,10 +43,9 @@ public class ExcehangeRateCodeServlet extends HttpServlet{
     }
 
     @Override
-    protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String CodeExchangeRate = req.getPathInfo().substring(1);
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
+
         Map<String,String> params = parseFormBody(req);
         String rateString = params.get("rate");
 
@@ -61,14 +57,14 @@ public class ExcehangeRateCodeServlet extends HttpServlet{
         String baseCurrencyCode = createdBaseCurrency(CodeExchangeRate);
         String targetCurrencyCode = getTargetCurrency(CodeExchangeRate);
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || exchangeRatesServlet.isCyrrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || exchangeRatesServlet.isRateNegative(new BigDecimal(rateString))) {
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || exchangeRatesServlet.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || exchangeRatesServlet.isRateNegative(new BigDecimal(rateString))) {
             ResponseUtils.sendError(resp, mapper, 400, "error: invalid value code Exchange Rates");
             return;
         }
         ExchangeRate exchangeRate;
         try {
             exchangeRate = exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
-        } catch (ExchangeRatesNotFoundExсeption e) {
+        } catch (ExchangeRatesNotFoundException e) {
             ResponseUtils.sendError(resp, mapper, 404, "error: this ExchangeRate does not exist in the database");
             return;
         }

@@ -1,6 +1,6 @@
 package service;
 
-import exeption.ExchangeRatesNotFoundExсeption;
+import exeption.ExchangeRatesNotFoundException;
 import model.Currency;
 import model.Exchange;
 import model.ExchangeRate;
@@ -17,10 +17,10 @@ public class ExchangeService {
         Exchange exchange;
         try {
             return calculateExchangeRateScenarioA(baseCurrency,targetCurrency,amount);
-        } catch (ExchangeRatesNotFoundExсeption e) {
+        } catch (ExchangeRatesNotFoundException e) {
             try {
                 return calculateExchangeRateScenarioB(baseCurrency,targetCurrency,amount);
-            } catch (ExchangeRatesNotFoundExсeption a) {
+            } catch (ExchangeRatesNotFoundException a) {
                 return calculateExchangeRateScenarioC(baseCurrency,targetCurrency,amount);
             }
         }

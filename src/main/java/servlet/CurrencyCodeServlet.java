@@ -2,7 +2,6 @@ package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exeption.CurrencyNotFoundException;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,10 +21,8 @@ public class CurrencyCodeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String currencyCode = req.getPathInfo().substring(1);
-        resp.setContentType("application/json");
-        resp.setCharacterEncoding("UTF-8");
         if (StringUtil.isBlank(currencyCode)) {
-            ResponseUtils.sendError(resp,objectMapper,400,"error: currence code not entered");// использовать ResponseUtil
+            ResponseUtils.sendError(resp,objectMapper,400,"error: currence code not entered");
             return;
         }
         Currency currency;

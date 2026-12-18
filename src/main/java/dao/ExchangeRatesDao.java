@@ -2,7 +2,7 @@ package dao;
 
 import exeption.DataBaseException;
 import exeption.ExchangeNotFoundExсeption;
-import exeption.ExchangeRatesNotFoundExсeption;
+import exeption.ExchangeRatesNotFoundException;
 import model.Currency;
 import model.ExchangeRate;
 import util.ConnectionManager;
@@ -48,7 +48,7 @@ public class ExchangeRatesDao {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        throw new ExchangeRatesNotFoundExсeption();
+        throw new ExchangeRatesNotFoundException();
     }
 
     public ExchangeRate insertExchangeRates(String baseCurrencyCode, String targetCurrencyCode, BigDecimal rate) {
