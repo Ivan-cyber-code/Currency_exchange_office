@@ -31,21 +31,21 @@ servlet → service → dao → PostgreSQL
 - **service** — бизнес-логика (три сценария поиска курса, расчёт обмена).
 - **dao** — SQL-запросы через JDBC, работа с `ConnectionManager`.
 - **model** : `Currency`, `ExchangeRate`, `Exchange`.
-- **exception** — кастомные исключения (`CurrencyNotFoundException`, `ExchangeRatesNotFoundException` и т.д.).
+- **exception** — кастомные исключения (`CurrencyNotFoundException`, `exchangeRatesNotFoundException` и т.д.).
 - **util** — `ConnectionManager`, `ResponseUtils`, `StringUtil`.
 
 ## Эндпоинты
 
-| Метод   | Путь                                       | Описание                              |
-|---------|--------------------------------------------|---------------------------------------|
-| GET     | `/currencies`                              | Список всех валют                     |
-| GET     | `/currency/{код валюты}`                         | Валюта по коду                        |
-| POST    | `/currency`                                | Добавить новую валюту                 |
-| GET     | `/exchangeRates`                           | Все обменные курсы                    |
-| GET     | `/exchangeRate/{валютная пара}`                     | Курс конкретной пары (например USDRUB)|
-| POST    | `/exchangeRate`                            | Создать новый курс                    |
-| PATCH   | `/exchangeRate/{валютная пара}`                     | Обновить существующий курс            |
-| GET     | `/exchange?from=&to=&amount=`              | Расчёт обмена                         |
+| Метод | Путь                            | Описание                               |
+|-------|---------------------------------|----------------------------------------|
+| GET   | `/currencies`                   | Список всех валют                      |
+| GET   | `/currency/{код валюты}`        | Валюта по коду                         |
+| POST  | `/currency`                     | Добавить новую валюту                  |
+| GET   | `/exchangeRates`                | Все обменные курсы                     |
+| GET   | `/exchangeRate/{валютная пара}` | Курс конкретной пары (например USDRUB) |
+| POST  | `/exchangeRate`                 | Создать новый курс                     |
+| PATCH | `/exchangeRate/{валютная пара}` | Обновить существующий курс             |
+| GET   | `/exchange?from=&to=&amount=`   | Расчёт обмена                          |
 
 
 
@@ -60,11 +60,11 @@ servlet → service → dao → PostgreSQL
 
 В конфигурации запуска Tomcat (вкладка «Запуск/Подключение» → Environment variables) задать:
 
-| Переменная  | Значение  |
-|---|---|
-|  DB_URL |jdbc:postgresql://localhost:5432/"название БЗ"   |
-| DB_USER  |  "логин" |
-| DB_PASSWORD| "пароль"  |
+| Переменная  | Значение                                       |
+|-------------|------------------------------------------------|
+| DB_URL      | jdbc:postgresql://localhost:5432/"название БЗ" |
+| DB_USER     | "логин"                                        |
+| DB_PASSWORD | "пароль"                                       |
 
 Шаг 4. Собрать и запустить
 

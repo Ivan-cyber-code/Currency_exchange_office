@@ -13,7 +13,7 @@ import util.StringUtil;
 
 import java.io.IOException;
 
-@WebServlet("/currencies/*")
+@WebServlet("/currency/*")
 public class CurrencyCodeServlet extends HttpServlet {
     private final CurrencyService currencyService = new CurrencyService();
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -22,8 +22,11 @@ public class CurrencyCodeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String currencyCode = req.getPathInfo().substring(1);
         if (StringUtil.isBlank(currencyCode)) {
-            ResponseUtils.sendError(resp,objectMapper,400,"error: currence code not entered");
+            ResponseUtils.sendError(resp,objectMapper,400,"error: currency code not entered");
             return;
+        }
+        if (!StringUtil.isValidCodeCurrency(currencyCode)){
+            ResponseUtils.sendError(resp,objectMapper,400,"error: currency code invalid");
         }
         Currency currency;
         try {

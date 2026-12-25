@@ -11,7 +11,7 @@ import java.util.List;
 
 
 public class CurrencyDao {
-    public List<Currency> getAll() {
+    public List<Currency> getAllCurrencies() {
         List<Currency> currencies = new ArrayList<>();
         try (
                 Connection connection = ConnectionManager.open();
@@ -27,16 +27,15 @@ public class CurrencyDao {
         return currencies;
     }
 
-    public Currency getCurrencyCode(String currenceCode) {
+    public Currency getCurrencyByCode(String currencyCode) {
         String sql = "select * from currency_exchange.public.currencies c where c.code = ?";
         try (Connection connection = ConnectionManager.open();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)
         ) {
-            preparedStatement.setString(1, currenceCode);
+            preparedStatement.setString(1, currencyCode);
             ResultSet resultSet = preparedStatement.executeQuery();
             if (resultSet.next()) {
-                Currency currency = new Currency(resultSet.getInt(1), resultSet.getString(2), resultSet.getString(3), resultSet.getString(4));
-                return currency;
+                return new Currency(resultSet.getInt(1), resultSet.getString(2), resultSet.getString(3), resultSet.getString(4));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -44,10 +43,10 @@ public class CurrencyDao {
         throw new CurrencyNotFoundException();
     }
 
-    public Integer getIdByCurrency(String currencyCode) {
+    public Integer getIdByCode(String currencyCode) {
         String sql = "select id from currency_exchange.public.currencies where code = ?";
         try (Connection connection = ConnectionManager.open();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)
         ){
             preparedStatement.setString(1, currencyCode);
             ResultSet resultSet = preparedStatement.executeQuery();
@@ -61,16 +60,15 @@ public class CurrencyDao {
         throw new CurrencyNotFoundException();
     }
 
-    public Currency getCurrencyByID(int currenceId) {
+    public Currency getCurrencyById(int currencyId) {
         String sql = "select * from currency_exchange.public.currencies c where c.id = ?";
         try (Connection connection = ConnectionManager.open();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql);
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)
         ) {
-            preparedStatement.setInt(1, currenceId);
+            preparedStatement.setInt(1, currencyId);
             ResultSet resultSet = preparedStatement.executeQuery();
             if (resultSet.next()) {
-                Currency currency = new Currency(resultSet.getInt(1), resultSet.getString(2), resultSet.getString(3), resultSet.getString(4));
-                return currency;
+                return new Currency(resultSet.getInt(1), resultSet.getString(2), resultSet.getString(3), resultSet.getString(4));
             }
         } catch (SQLException e) {
             throw new DataBaseException(e.getMessage());
@@ -83,9 +81,9 @@ public class CurrencyDao {
         String sql = "insert into currency_exchange.public.currencies (code, fullname, sign) values (?,?,?)";
         try (Connection connection = ConnectionManager.open();
              PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            preparedStatement.setString(1, currency.getCode());
-            preparedStatement.setString(2, currency.getFullName());
-            preparedStatement.setString(3, currency.getSign());
+            preparedStatement.setString(1, currency.code());
+            preparedStatement.setString(2, currency.name());
+            preparedStatement.setString(3, currency.sign());
             preparedStatement.executeUpdate();
             ResultSet newCurrency = preparedStatement.getGeneratedKeys();
             if (newCurrency.next()) {

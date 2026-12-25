@@ -2,7 +2,7 @@ package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exeption.CurrencyNotFoundException;
-import exeption.ExchangeRatesNotFoundException;
+import exeption.exchangeRatesNotFoundException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,7 +38,7 @@ public class ExchangeRatesServlet extends HttpServlet {
         String targetCurrencyCode = req.getParameter("targetCurrencyCode");
         String rateString = req.getParameter("rate");
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || isRateNegative(new BigDecimal(rateString))) {
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !isRateValid(rateString)) {
             ResponseUtils.sendError(resp, mapper, 400, "Error: One or more fields are invalid for creating exchangeRates");
             return;
         }
@@ -54,18 +54,27 @@ public class ExchangeRatesServlet extends HttpServlet {
         try {
             exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
             ResponseUtils.sendError(resp, mapper, 409, "error: exchangeRates already exists");
-        } catch (ExchangeRatesNotFoundException e) {
+        } catch (exchangeRatesNotFoundException e) {
             ExchangeRate newExchangeRate = exchangeRatesService.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rateString));
-            resp.setStatus(HttpServletResponse.SC_OK);
+            ResponseUtils.sendError(resp, mapper, 200, "exchangeRates inserted successfully");
             mapper.writeValue(resp.getWriter(), newExchangeRate);
         }
     }
 
-     boolean isRateNegative(BigDecimal bigDecimal) {
-        return bigDecimal.compareTo(BigDecimal.ZERO) <= 0;
+     boolean isRateValid(String bigDecimal) {
+        return isRateDigit(bigDecimal) || isRatePositive(bigDecimal);
     }
 
-     boolean isCurrenciesValidCode(String baseCurrencyCode, String targetCurrencyCode) {
-        return baseCurrencyCode.equalsIgnoreCase(targetCurrencyCode);
+    private boolean isRateDigit(String bigDecimal) {
+        return bigDecimal.matches("\\d+");
     }
+
+    private static boolean isRatePositive(String bigDecimal) {
+        return new BigDecimal(bigDecimal).compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    boolean isCurrenciesValidCode(String baseCurrencyCode, String targetCurrencyCode) {
+        return !baseCurrencyCode.equalsIgnoreCase(targetCurrencyCode) || StringUtil.isValidCodeCurrency(targetCurrencyCode) || StringUtil.isValidCodeCurrency(baseCurrencyCode);
+    }
+
 }

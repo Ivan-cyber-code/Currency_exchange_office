@@ -1,7 +1,7 @@
 package service;
 
 import dao.ExchangeRatesDao;
-import exeption.ExchangeNotFoundExсeption;
+import exeption.ExchangeNotFoundException;
 import model.Currency;
 import model.ExchangeRate;
 
@@ -11,19 +11,18 @@ import java.util.List;
 
 public class ExchangeRatesService {
 
-    ExchangeRatesDao exchangeRatesDao = new ExchangeRatesDao();
+    final ExchangeRatesDao exchangeRatesDao = new ExchangeRatesDao();
 
     public List<ExchangeRate> getAllExchangeRates() {
-        return exchangeRatesDao.getAll();
+        return exchangeRatesDao.getAllExchangeRates();
     }
 
     public ExchangeRate getExchangeRatesByCode(String baseCurrencyCode, String targetCurrencyCode) {
-        return exchangeRatesDao.getExchangeRateCode(baseCurrencyCode,targetCurrencyCode);
+        return exchangeRatesDao.getExchangeRateByCodeCurrencies(baseCurrencyCode,targetCurrencyCode);
     }
 
     public ExchangeRate insertExchangeRates(String baseCurrencyCode, String targetCurrencyCode, BigDecimal rate) {
-        ExchangeRate exchangeRate = exchangeRatesDao.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, rate);
-        return exchangeRate;
+        return exchangeRatesDao.insertExchangeRate(baseCurrencyCode, targetCurrencyCode, rate);
     }
 
     public ExchangeRate updateRate(ExchangeRate exchangeRate, BigDecimal bigDecimal) {
@@ -31,10 +30,10 @@ public class ExchangeRatesService {
     }
 
     public List<ExchangeRate> getExchangeRatesByTargetCurrency(Currency baseCurrency) {
-        return exchangeRatesDao.getExchangeRatesCodeByTargetCurrency(baseCurrency);
+        return exchangeRatesDao.getExchangeRatesByTargetCurrency(baseCurrency);
     }
 
-    public List<ExchangeRate> getExchangeRatesforScanarioC(List<ExchangeRate> exchangeRatesTargetCurrencyByBaseCurrency, List<ExchangeRate> exchangeRatesTargetCurrencyByTargetCurrency) {
+    public List<ExchangeRate> getExchangeRatesForScenarioC(List<ExchangeRate> exchangeRatesTargetCurrencyByBaseCurrency, List<ExchangeRate> exchangeRatesTargetCurrencyByTargetCurrency) {
         List<ExchangeRate> exchangeRates = new ArrayList<>();
         for (ExchangeRate exchangeRateTargetCurrencyByBaseCurrency : exchangeRatesTargetCurrencyByBaseCurrency) {
             for (ExchangeRate exchangeRateTargetCurrencyByTargetCurrency : exchangeRatesTargetCurrencyByTargetCurrency) {
@@ -44,12 +43,11 @@ public class ExchangeRatesService {
                     return exchangeRates;
                 }
             }
-            exchangeRates.clear();
         }
-        throw new ExchangeNotFoundExсeption();
+        throw new ExchangeNotFoundException();
     }
 
     private boolean isEqualBaseCurrency(ExchangeRate exchangeRateTargetCurrencyByBaseCurrency, ExchangeRate exchangeRateTargetCurrencyByTargetCurrency) {
-        return  exchangeRateTargetCurrencyByBaseCurrency.getBaseCurrency().getCode().equals(exchangeRateTargetCurrencyByTargetCurrency.getBaseCurrency().getCode());
+        return  exchangeRateTargetCurrencyByBaseCurrency.baseCurrency().code().equals(exchangeRateTargetCurrencyByTargetCurrency.baseCurrency().code());
     }
 }

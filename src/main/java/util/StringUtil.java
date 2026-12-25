@@ -13,8 +13,19 @@ public class StringUtil {
         return false;
     }
 
-    public static boolean isValid(String str) {
-        return str.length() == 6;
+    public static boolean isValidCodeExchangeRate(String str) {
+        return str.length() == 6 && isValidCodeCurrency(str);
     }
 
+    public static boolean isValidCodeCurrency(String currencyCode) {
+        return isValidLength(currencyCode) && isValidSymbols(currencyCode);
+    }
+
+    private static boolean isValidSymbols(String currencyCode) {
+        return currencyCode.matches("[A-Za-z]+");
+    }
+
+    private static boolean isValidLength(String currencyCode) {
+        return currencyCode.length() == 3;
+    }
 }

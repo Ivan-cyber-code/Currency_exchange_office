@@ -2,7 +2,6 @@ package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exeption.CurrencyAlreadyExistsException;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,7 +12,6 @@ import util.ResponseUtils;
 import util.StringUtil;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -32,7 +30,7 @@ public class CurrencyServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
-        Currency currencyResoult = null;
+        Currency currencyResult;
         String name = req.getParameter("name");
         String code = req.getParameter("code");
         String sign = req.getParameter("sign");
@@ -42,15 +40,15 @@ public class CurrencyServlet extends HttpServlet {
         }
         Currency currency = new Currency(0, code, name, sign); // присвоить значение
         try {
-            currencyResoult = currencyService.insertCurrency(currency);
+            currencyResult = currencyService.insertCurrency(currency);
         } catch (CurrencyAlreadyExistsException e) {
             ResponseUtils.sendError(resp, objectMapper, 409, "Error: this currency already exists");
             return;
         } catch (SQLException e) {
-            ResponseUtils.sendError(resp, objectMapper, 500, "Error: a proplem at the database interaction level");
+            ResponseUtils.sendError(resp, objectMapper, 500, "Error: a problem at the database interaction level");
             return;
         }
         resp.setStatus(HttpServletResponse.SC_CREATED);
-        objectMapper.writeValue(resp.getWriter(), currencyResoult);
+        objectMapper.writeValue(resp.getWriter(), currencyResult);
     }
 }

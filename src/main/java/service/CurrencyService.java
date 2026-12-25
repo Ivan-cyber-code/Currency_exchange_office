@@ -9,22 +9,21 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class CurrencyService {
-    CurrencyDao currencyDao = new CurrencyDao();
+    final CurrencyDao currencyDao = new CurrencyDao();
 
     public List<Currency> getAllCurrencies() {
-        return currencyDao.getAll();
+        return currencyDao.getAllCurrencies();
     }
 
     public Currency getCurrencyCode(String CurrencyCode) {
-        return currencyDao.getCurrencyCode(CurrencyCode);
+        return currencyDao.getCurrencyByCode(CurrencyCode);
     }
 
     public Currency insertCurrency(Currency currency) throws SQLException {
         try {
-            currencyDao.getCurrencyCode(currency.getCode());
+            currencyDao.getCurrencyByCode(currency.code());
         } catch (CurrencyNotFoundException e) {
-            Currency currencyResoult = currencyDao.insertCurrency(currency);
-            return currencyResoult;
+            return currencyDao.insertCurrency(currency);
         }
         throw new CurrencyAlreadyExistsException();
     }
