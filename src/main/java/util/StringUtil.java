@@ -14,7 +14,7 @@ public class StringUtil {
     }
 
     public static boolean isValidCodeExchangeRate(String str) {
-        return str.length() == 6 && isValidCodeCurrency(str);
+        return isValidCodeCurrency(str);
     }
 
     public static boolean isValidCodeCurrency(String currencyCode) {
@@ -26,6 +26,6 @@ public class StringUtil {
     }
 
     private static boolean isValidLength(String currencyCode) {
-        return currencyCode.length() == 3;
+        return currencyCode.length() == 6;
     }
 }

@@ -31,7 +31,7 @@ public class ExchangeServlet extends HttpServlet {
         String targetCurrencyCode = req.getParameter("to");
         String amountString = req.getParameter("amount");
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, amountString) || !exchangeRatesServlet.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode)) {
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, amountString) || !exchangeRatesServlet.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !exchangeRatesServlet.isRateValid(amountString)) {
             ResponseUtils.sendError(resp, mapper, 400, "error: invalid body request");
             return;
         }
