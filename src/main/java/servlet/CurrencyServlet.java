@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
-    @WebServlet("/currencies")
+@WebServlet("/currencies")
 public class CurrencyServlet extends HttpServlet {
     private final CurrencyService currencyService = new CurrencyService();
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -35,17 +35,22 @@ public class CurrencyServlet extends HttpServlet {
         String code = req.getParameter("code");
         String sign = req.getParameter("sign");
         if (StringUtil.isBlank(name) || StringUtil.isBlank(code) || StringUtil.isBlank(sign)) {
-                ResponseUtils.sendError(resp, objectMapper, 400, "Error: a required filed for creating currency is missing");
+            ResponseUtils.sendResponse(resp, objectMapper, 400, "Error: a required filed for creating currency is missing");
             return;
         }
+        if (StringUtil.isValidCodeCurrency(code)) {
+            ResponseUtils.sendResponse(resp, objectMapper, 400, "Error: the code is invalid");
+            return;
+        }
+
         Currency currency = new Currency(0, code, name, sign); // присвоить значение
         try {
             currencyResult = currencyService.insertCurrency(currency);
         } catch (CurrencyAlreadyExistsException e) {
-            ResponseUtils.sendError(resp, objectMapper, 409, "Error: this currency already exists");
+            ResponseUtils.sendResponse(resp, objectMapper, 409, "Error: this currency already exists");
             return;
         } catch (SQLException e) {
-            ResponseUtils.sendError(resp, objectMapper, 500, "Error: a problem at the database interaction level");
+            ResponseUtils.sendResponse(resp, objectMapper, 500, "Error: a problem at the database interaction level");
             return;
         }
         resp.setStatus(HttpServletResponse.SC_CREATED);

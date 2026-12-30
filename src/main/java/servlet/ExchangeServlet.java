@@ -31,8 +31,8 @@ public class ExchangeServlet extends HttpServlet {
         String targetCurrencyCode = req.getParameter("to");
         String amountString = req.getParameter("amount");
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, amountString) || !exchangeRatesServlet.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !exchangeRatesServlet.isRateValid(amountString)) {
-            ResponseUtils.sendError(resp, mapper, 400, "error: invalid body request");
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, amountString) || !StringUtil.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !StringUtil.isRateValid(amountString)) {
+            ResponseUtils.sendResponse(resp, mapper, 400, "error: invalid body request");
             return;
         }
         Currency baseCurrency;
@@ -43,14 +43,14 @@ public class ExchangeServlet extends HttpServlet {
             baseCurrency=currencyService.getCurrencyCode(baseCurrencyCode);
             targetCurrency=currencyService.getCurrencyCode(targetCurrencyCode);
         } catch (CurrencyNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: currencies not found");
+            ResponseUtils.sendResponse(resp, mapper, 404, "error: currencies not found");
             return;
         }
         Exchange exchange = null;
         try {
             exchange = exchangeService.getExchange(baseCurrency,targetCurrency,amount);
         } catch (ExchangeNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: exchange not found");
+            ResponseUtils.sendResponse(resp, mapper, 404, "error: exchange not found");
         }
         resp.setStatus(HttpServletResponse.SC_OK);
         mapper.writeValue(resp.getWriter(), exchange);

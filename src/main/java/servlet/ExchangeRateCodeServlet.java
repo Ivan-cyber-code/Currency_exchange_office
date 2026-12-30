@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @WebServlet("/exchangeRate/*")
-public class ExchangeRateCodeServlet extends HttpServlet{
+public class ExchangeRateCodeServlet extends HttpServlet {
     private final ExchangeRatesServlet exchangeRatesServlet = new ExchangeRatesServlet();
     private final ExchangeRatesService exchangeRatesService = new ExchangeRatesService();
     private final ObjectMapper mapper = new ObjectMapper();
@@ -27,16 +27,21 @@ public class ExchangeRateCodeServlet extends HttpServlet{
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String CodeExchangeRate = req.getPathInfo().substring(1);
         if (StringUtil.isBlank(CodeExchangeRate) || !StringUtil.isValidCodeExchangeRate(CodeExchangeRate)) {
-            ResponseUtils.sendError(resp, mapper, 400, "error: invalid value Exchange Rates");
+            ResponseUtils.sendResponse(resp, mapper, 400, "error: invalid value Exchange Rates");
             return;
         }
         String baseCurrencyCode = createdBaseCurrency(CodeExchangeRate);
         String targetCurrencyCode = getTargetCurrency(CodeExchangeRate);
+
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode) || !StringUtil.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode)) {
+            ResponseUtils.sendResponse(resp, mapper, 400, "error: invalid value code Exchange Rates");
+            return;
+        }
         ExchangeRate exchangeRate;
         try {
             exchangeRate = exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
         } catch (exchangeRatesNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: this ExchangeRate does not exist in the database");
+            ResponseUtils.sendResponse(resp, mapper, 404, "error: this ExchangeRate does not exist in the database");
             return;
         }
         mapper.writeValue(resp.getWriter(), exchangeRate);
@@ -46,26 +51,26 @@ public class ExchangeRateCodeServlet extends HttpServlet{
     protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String CodeExchangeRate = req.getPathInfo().substring(1);
 
-        Map<String,String> params = parseFormBody(req);
+        Map<String, String> params = parseFormBody(req);
         String rateString = params.get("rate");
 
         if (StringUtil.isBlank(CodeExchangeRate) || !StringUtil.isValidCodeExchangeRate(CodeExchangeRate)) {
-            ResponseUtils.sendError(resp, mapper, 400, "error: invalid value code Exchange Rates");
+            ResponseUtils.sendResponse(resp, mapper, 400, "error: invalid value code Exchange Rates");
             return;
         }
 
         String baseCurrencyCode = createdBaseCurrency(CodeExchangeRate);
         String targetCurrencyCode = getTargetCurrency(CodeExchangeRate);
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || !exchangeRatesServlet.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !exchangeRatesServlet.isRateValid(rateString)) {
-            ResponseUtils.sendError(resp, mapper, 400, "error: invalid value code Exchange Rates");
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || !StringUtil.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !StringUtil.isRateValid(rateString)) {
+            ResponseUtils.sendResponse(resp, mapper, 400, "error: invalid value code and rate Exchange Rates");
             return;
         }
         ExchangeRate exchangeRate;
         try {
             exchangeRate = exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
         } catch (exchangeRatesNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: this ExchangeRate does not exist in the database");
+            ResponseUtils.sendResponse(resp, mapper, 404, "error: this ExchangeRate does not exist in the database");
             return;
         }
         ExchangeRate exchangeRateNew = exchangeRatesService.updateRate(exchangeRate, new BigDecimal(rateString));
@@ -75,7 +80,7 @@ public class ExchangeRateCodeServlet extends HttpServlet{
 
     private Map<String, String> parseFormBody(HttpServletRequest req) throws IOException {
         Map<String, String> params = new HashMap<>();
-        StringBuilder  sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder();
         BufferedReader reader = req.getReader();
         String line;
         while ((line = reader.readLine()) != null) {
@@ -84,7 +89,7 @@ public class ExchangeRateCodeServlet extends HttpServlet{
         String body = sb.toString();
         String[] keyValue = body.split("=");
         if (keyValue.length == 2) {
-            params.put(keyValue[0],keyValue[1]);
+            params.put(keyValue[0], keyValue[1]);
         }
         return params;
     }

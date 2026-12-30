@@ -38,8 +38,8 @@ public class ExchangeRatesServlet extends HttpServlet {
         String targetCurrencyCode = req.getParameter("targetCurrencyCode");
         String rateString = req.getParameter("rate");
 
-        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !isRateValid(rateString)) {
-            ResponseUtils.sendError(resp, mapper, 400, "Error: One or more fields are invalid for creating exchangeRates");
+        if (StringUtil.isBlank(baseCurrencyCode, targetCurrencyCode, rateString) || !StringUtil.isCurrenciesValidCode(baseCurrencyCode, targetCurrencyCode) || !StringUtil.isRateValid(rateString)) {
+            ResponseUtils.sendResponse(resp, mapper, 400, "Error: One or more fields are invalid for creating exchangeRates");
             return;
         }
 
@@ -47,34 +47,21 @@ public class ExchangeRatesServlet extends HttpServlet {
             currencyService.getCurrencyCode(baseCurrencyCode);
             currencyService.getCurrencyCode(targetCurrencyCode);
         } catch (CurrencyNotFoundException e) {
-            ResponseUtils.sendError(resp, mapper, 404, "error: one or both currencies do not exist in the database");
+            ResponseUtils.sendResponse(resp, mapper, 404, "error: one or both currencies do not exist in the database");
             return;
         }
 
         try {
             exchangeRatesService.getExchangeRatesByCode(baseCurrencyCode, targetCurrencyCode);
-            ResponseUtils.sendError(resp, mapper, 409, "error: exchangeRates already exists");
+            ResponseUtils.sendResponse(resp, mapper, 409, "error: exchangeRates already exists");
         } catch (exchangeRatesNotFoundException e) {
             ExchangeRate newExchangeRate = exchangeRatesService.insertExchangeRates(baseCurrencyCode, targetCurrencyCode, new BigDecimal(rateString));
-            ResponseUtils.sendError(resp, mapper, 200, "exchangeRates inserted successfully");
+            resp.setStatus(201);
             mapper.writeValue(resp.getWriter(), newExchangeRate);
         }
     }
 
-     boolean isRateValid(String bigDecimal) {
-        return isRateDigit(bigDecimal) || isRatePositive(bigDecimal);
-    }
 
-    private boolean isRateDigit(String bigDecimal) {
-        return bigDecimal.matches("\\d+");
-    }
 
-    private static boolean isRatePositive(String bigDecimal) {
-        return new BigDecimal(bigDecimal).compareTo(BigDecimal.ZERO) > 0;
-    }
-
-    boolean isCurrenciesValidCode(String baseCurrencyCode, String targetCurrencyCode) {
-        return !baseCurrencyCode.equalsIgnoreCase(targetCurrencyCode) || StringUtil.isValidCodeCurrency(targetCurrencyCode) || StringUtil.isValidCodeCurrency(baseCurrencyCode);
-    }
 
 }
