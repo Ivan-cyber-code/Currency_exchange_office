@@ -51,6 +51,6 @@ public class StringUtil {
     }
 
     private static boolean isRatePositive(String bigDecimal) {
-        return new BigDecimal(bigDecimal).compareTo(BigDecimal.ZERO) > 0;
+        return new BigDecimal(bigDecimal).compareTo(BigDecimal.ZERO) >= 0;
     }
 }

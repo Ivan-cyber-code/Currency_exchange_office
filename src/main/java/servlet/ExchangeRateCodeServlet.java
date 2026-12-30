@@ -19,7 +19,6 @@ import java.util.Map;
 
 @WebServlet("/exchangeRate/*")
 public class ExchangeRateCodeServlet extends HttpServlet {
-    private final ExchangeRatesServlet exchangeRatesServlet = new ExchangeRatesServlet();
     private final ExchangeRatesService exchangeRatesService = new ExchangeRatesService();
     private final ObjectMapper mapper = new ObjectMapper();
 
